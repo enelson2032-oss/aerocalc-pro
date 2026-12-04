@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AeroCalc Pro — Mechanical & Aerospace Engineering Suite</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0c121e',
+              950: '#070b14',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle grid background for engineering CAD aesthetic */
+    .cad-grid {
+      background-size: 24px 24px;
+      background-image: 
+        linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    }
+    .dark .cad-grid {
+      background-image: 
+        linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    }
+    /* Print styling for clean engineering specification sheet */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #print-spec-sheet, #print-spec-sheet * {
+        visibility: visible;
+      }
+      #print-spec-sheet {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: white !important;
+        color: black !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col cad-grid transition-colors duration-200">
+
+  <!-- Top Navigation & SaaS Tier Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-925/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-lg tracking-tight">AeroCalc</span>
+            <span id="header-pro-pill" class="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
+              PRO
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Structural & Propulsion Rapid Verification Suite</p>
+        </div>
+      </div>
+
+      <!-- SaaS Plan Switcher & Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Interactive SaaS Tier Toggle -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+          <button id="btn-tier-free" onclick="setPlanTier('free')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            Free Tier
+          </button>
+          <button id="btn-tier-pro" onclick="setPlanTier('pro')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow-sm">
+            Pro Plan ($29/mo)
+          </button>
+        </div>
+
+        <!-- Pricing / Upgrade Modal Trigger -->
+        <button onclick="openPricingModal()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+          <svg class="w-3.5 h-3.5 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+          </svg>
+          <span>SaaS Tiers</span>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" aria-label="Toggle Theme" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg id="theme-icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg id="theme-icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Status Banner for SaaS Demo Awareness -->
+    <div id="tier-banner" class="mb-6 rounded-2xl border border-sky-500/25 bg-sky-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs sm:text-sm">
+        <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="tier-banner-text" class="text-slate-700 dark:text-slate-200">
+          <strong>Pro Workspace Active:</strong> Unlimited calculation runs, full material library, and white-label PDF Spec Sheet export unlocked.
+        </span>
+      </div>
+      <button onclick="openSpecModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-sky-600/20 transition shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+        </svg>
+        <span>Generate Client PDF / Spec Sheet</span>
+      </button>
+    </div>
+
+    <!-- Module Navigation Tabs -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+      <button id="tab-bolt" onclick="switchTab('bolt')" class="tab-btn active flex items-center gap-3 p-4 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 border-sky-500 ring-2 ring-sky-500/20 shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-sky-600 dark:text-sky-400">Module 01</div>
+          <div class="font-semibold text-sm sm:text-base">Bolted Joint & Preload</div>
+        </div>
+      </button>
+
+      <button id="tab-beam" onclick="switchTab('beam')" class="tab-btn flex items-center gap-3 p-4 rounded-2xl border text-left transition-all bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">
+        <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 18h16M6 6v12M18 6v12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Module 02</div>
+          <div class="font-semibold text-sm sm:text-base">Beam Bending & Deflection</div>
+        </div>
+      </button>
+
+      <button id="tab-nozzle" onclick="switchTab('nozzle')" class="tab-btn flex items-center gap-3 p-4 rounded-2xl border text-left transition-all bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Module 03</div>
+          <div class="font-semibold text-sm sm:text-base">Isentropic Nozzle Flow</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: BOLTED JOINT PRELOAD & SHEAR SAFETY FACTOR CALCULATOR     -->
+    <!-- =================================================================== -->
+    <section id="panel-bolt" class="module-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Inputs Column -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-base sm:text-lg">Fastener & Load Parameters</h2>
+          <span class="text-xs font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">ISO 898 / VDI 2230</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Bolt Grade / Yield Strength -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Fastener Grade / Proof & Yield Strength</label>
+            <select id="bolt-grade" onchange="calculateBolt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sky-500">
+              <option value="640">Metric Class 8.8 (Sy = 640 MPa / 92.8 ksi)</option>
+              <option value="940" selected>Metric Class 10.9 (Sy = 940 MPa / 136.3 ksi)</option>
+              <option value="1100">Metric Class 12.9 (Sy = 1100 MPa / 159.5 ksi)</option>
+              <option value="896">Aerospace AN/NAS Alloy Steel (Sy = 896 MPa / 130 ksi)</option>
+              <option value="827">Titanium Ti-6Al-4V Fastener (Sy = 827 MPa / 120 ksi)</option>
+            </select>
+          </div>
+
+          <!-- Nominal Diameter & Thread Pitch -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Nominal Diameter d (mm)</label>
+              <input id="bolt-dia" type="number" step="0.5" min="2" max="64" value="10" oninput="calculateBolt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Thread Pitch p (mm)</label>
+              <input id="bolt-pitch" type="number" step="0.05" min="0.25" max="6" value="1.5" oninput="calculateBolt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+          </div>
+
+          <!-- Friction Coefficient & Target Preload % -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Friction Coeff (μ / K-factor)</label>
+              <select id="bolt-friction" onchange="calculateBolt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+                <option value="0.12">0.12 (MoS₂ / Lubricated)</option>
+                <option value="0.16" selected>0.16 (Cadmium / Zinc Plated)</option>
+                <option value="0.20">0.20 (Dry Steel / Unplated)</option>
+                <option value="0.28">0.28 (Dry Titanium / Galling Risk)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Target Preload (% Yield)</label>
+              <input id="bolt-preload-pct" type="number" step="5" min="30" max="90" value="75" oninput="calculateBolt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+            </div>
+          </div>
+
+          <!-- External Loads -->
+          <div class="pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Applied Service Loads (Per Bolt)</div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">External Axial Load (kN)</label>
+                <input id="bolt-axial" type="number" step="0.5" min="0" max="500" value="18.5" oninput="calculateBolt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">External Shear Load (kN)</label>
+                <input id="bolt-shear" type="number" step="0.5" min="0" max="500" value="12.0" oninput="calculateBolt()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-sky-500">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outputs Column -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <!-- Pass/Fail Status Header Card -->
+        <div id="bolt-status-card" class="rounded-2xl border p-5 flex items-center justify-between transition-colors bg-emerald-500/10 border-emerald-500/30">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Joint Structural Verification</div>
+            <div id="bolt-status-title" class="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">PASS — Margin Positive</div>
+            <p id="bolt-status-desc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1">Clamp load exceeds joint separation threshold; combined Von Mises stress within allowable yield.</p>
+          </div>
+          <div id="bolt-status-badge" class="px-4 py-2 rounded-xl font-mono font-bold text-sm bg-emerald-500 text-white shadow-md">
+            SF ≥ 1.50
+          </div>
+        </div>
+
+        <!-- Primary Metrics Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Recommended Tightening Torque</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-bolt-torque" class="text-2xl sm:text-3xl font-bold font-mono text-sky-600 dark:text-sky-400">65.1</span>
+              <span class="text-sm font-mono text-slate-500">N·m</span>
+            </div>
+            <div id="out-bolt-torque-imp" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">48.0 ft·lbf</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Target Clamp Preload Force (Fi)</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-bolt-preload" class="text-2xl sm:text-3xl font-bold font-mono text-indigo-600 dark:text-indigo-400">40.88</span>
+              <span class="text-sm font-mono text-slate-500">kN</span>
+            </div>
+            <div id="out-bolt-preload-imp" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">9,190 lbf | At = 58.0 mm²</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Axial Separation Safety Factor</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-bolt-sf-axial" class="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white">2.21</span>
+              <span class="text-xs font-mono text-slate-500">× (Fi / Faxial)</span>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Target aerospace minimum: 1.50×</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Shear & Von Mises Safety Factor</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-bolt-sf-shear" class="text-2xl sm:text-3xl font-bold font-mono text-slate-900 dark:text-white">2.62</span>
+              <span class="text-xs font-mono text-slate-500">× (0.577·Sy / τ)</span>
+            </div>
+            <div id="out-bolt-vm-stress" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">Shear Stress: 206.9 MPa</div>
+          </div>
+        </div>
+
+        <!-- Engineering Formula Reference Note -->
+        <div class="bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-400 font-mono">
+          <div class="font-semibold text-slate-700 dark:text-slate-300 mb-1">Solver Methodology:</div>
+          <div>Tensile Stress Area At = (π/4)·(d - 0.9382·p)² | Torque T = K·Fi·d | Shear Allowable τ_allow = 0.577·Sy</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: BEAM BENDING & DEFLECTION ANALYZER                        -->
+    <!-- =================================================================== -->
+    <section id="panel-beam" class="module-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Inputs Column -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-base sm:text-lg">Structural Beam Inputs</h2>
+          <span class="text-xs font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Euler-Bernoulli</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Beam Boundary Condition -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Support Configuration</label>
+            <select id="beam-type" onchange="calculateBeam()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="cantilever" selected>Cantilever Beam (Fixed Left, Point Load at Free Tip)</option>
+              <option value="simply_supported">Simply Supported Beam (Pinned Ends, Center Point Load)</option>
+            </select>
+          </div>
+
+          <!-- Aerospace Alloy Selection -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Aerospace Structural Material</label>
+            <select id="beam-material" onchange="calculateBeam()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="68.9|276" selected>Aluminum 6061-T6 (E = 68.9 GPa, Sy = 276 MPa)</option>
+              <option value="71.7|503">Aluminum 7075-T6 (E = 71.7 GPa, Sy = 503 MPa)</option>
+              <option value="113.8|880">Titanium Ti-6Al-4V (E = 113.8 GPa, Sy = 880 MPa)</option>
+              <option value="205.0|460">Chromoly Steel 4130 (E = 205.0 GPa, Sy = 460 MPa)</option>
+            </select>
+          </div>
+
+          <!-- Length & Point Load -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Beam Length L (mm)</label>
+              <input id="beam-length" type="number" step="10" min="50" max="10000" value="650" oninput="calculateBeam()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Point Load P (N)</label>
+              <input id="beam-load" type="number" step="50" min="1" max="500000" value="1800" oninput="calculateBeam()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+
+          <!-- Moment of Inertia I & Neutral Axis Distance c -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Moment of Inertia I (cm⁴)</label>
+              <input id="beam-inertia" type="number" step="0.5" min="0.05" max="10000" value="18.5" oninput="calculateBeam()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Outer Fiber Dist. c (mm)</label>
+              <input id="beam-c" type="number" step="1" min="1" max="500" value="25" oninput="calculateBeam()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outputs + Interactive SVG Diagram Column -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <!-- SVG Visualization Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Live Elastic Deflection Curve (Exaggerated Scale)</span>
+            <span id="beam-diagram-tag" class="text-xs font-mono text-indigo-600 dark:text-indigo-400">Cantilever Tip Load</span>
+          </div>
+          <div class="w-full overflow-hidden rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 p-2">
+            <svg id="beam-svg" viewBox="0 0 600 190" class="w-full h-44 select-none">
+              <!-- Dynamic SVG rendered by JS -->
+            </svg>
+          </div>
+        </div>
+
+        <!-- Calculated Results Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Max Bending Stress (σ_max)</div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="out-beam-stress" class="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400">158.1</span>
+              <span class="text-xs font-mono text-slate-500">MPa</span>
+            </div>
+            <div id="out-beam-moment" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">M_max = 1,170 N·m</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Max Deflection (δ_max)</div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="out-beam-deflection" class="text-2xl font-bold font-mono text-sky-600 dark:text-sky-400">12.92</span>
+              <span class="text-xs font-mono text-slate-500">mm</span>
+            </div>
+            <div id="out-beam-defl-imp" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">0.509 in (L/50)</div>
+          </div>
+
+          <div id="beam-sf-card" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Yield Safety Factor</div>
+            <div class="mt-2 flex items-baseline gap-1.5">
+              <span id="out-beam-sf" class="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">1.75</span>
+              <span class="text-xs font-mono text-slate-500">×</span>
+            </div>
+            <div id="out-beam-status" class="text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-1">PASS (Sy = 276 MPa)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 3: ISENTROPIC NOZZLE & COMPRESSIBLE FLOW CALCULATOR          -->
+    <!-- =================================================================== -->
+    <section id="panel-nozzle" class="module-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Inputs Column -->
+      <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-bold text-base sm:text-lg">Aerodynamic & Stagnation Inputs</h2>
+          <span class="text-xs font-mono px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">1D Isentropic</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Mach Number -->
+          <div>
+            <div class="flex justify-between items-center mb-1.5">
+              <label class="text-xs font-medium text-slate-600 dark:text-slate-400">Local Mach Number (M)</label>
+              <span id="mach-regime-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">Supersonic</span>
+            </div>
+            <input id="nozzle-mach" type="number" step="0.05" min="0.05" max="10" value="2.20" oninput="calculateNozzle()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          </div>
+
+          <!-- Specific Heat Ratio Gamma -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Specific Heat Ratio (γ = Cp / Cv)</label>
+            <select id="nozzle-gamma" onchange="calculateNozzle()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="1.4" selected>1.40 — Cold Air / Diatomic Gas (Standard Aero)</option>
+              <option value="1.33">1.33 — Jet Engine Turbine Exhaust</option>
+              <option value="1.22">1.22 — Rocket Combustion Chamber Gas (RP-1/LOX)</option>
+              <option value="1.67">1.67 — Monatomic Gas (Helium / Argon)</option>
+            </select>
+          </div>
+
+          <!-- Stagnation Pressure P0 & Stagnation Temperature T0 -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Stagnation Pressure P₀ (kPa)</label>
+              <input id="nozzle-p0" type="number" step="10" min="1" max="100000" value="1013.25" oninput="calculateNozzle()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Stagnation Temp T₀ (K)</label>
+              <input id="nozzle-t0" type="number" step="10" min="50" max="5000" value="650" oninput="calculateNozzle()" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 px-3.5 py-2.5 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Outputs Column -->
+      <div class="lg:col-span-7 flex flex-col gap-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Static Pressure (P)</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-nozzle-p" class="text-2xl sm:text-3xl font-bold font-mono text-emerald-600 dark:text-emerald-400">94.76</span>
+              <span class="text-sm font-mono text-slate-500">kPa</span>
+            </div>
+            <div id="out-nozzle-p-ratio" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">P / P₀ = 0.09352 (13.74 psia)</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Static Temperature (T)</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-nozzle-t" class="text-2xl sm:text-3xl font-bold font-mono text-sky-600 dark:text-sky-400">330.3</span>
+              <span class="text-sm font-mono text-slate-500">K</span>
+            </div>
+            <div id="out-nozzle-t-ratio" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">T / T₀ = 0.50813 (57.1 °C)</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Density Ratio (ρ / ρ₀)</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-nozzle-rho" class="text-2xl sm:text-3xl font-bold font-mono text-indigo-600 dark:text-indigo-400">0.18405</span>
+              <span class="text-xs font-mono text-slate-500">dimensionless</span>
+            </div>
+            <div id="out-nozzle-vel" class="text-xs font-mono text-slate-500 dark:text-slate-400 mt-1">Local Flow Velocity: 801.7 m/s</div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">
+            <div class="text-xs font-medium text-slate-500 dark:text-slate-400">Nozzle Area Ratio (A / A*)</div>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="out-nozzle-area" class="text-2xl sm:text-3xl font-bold font-mono text-amber-600 dark:text-amber-400">2.0050</span>
+              <span class="text-xs font-mono text-slate-500">A / A_throat</span>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-1">Choked throat reference (M* = 1.0)</div>
+          </div>
+        </div>
+
+        <!-- Compressible Relations Note -->
+        <div class="bg-slate-100/80 dark:bg-slate-900/60 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 text-xs text-slate-600 dark:text-slate-400 font-mono">
+          <div class="font-semibold text-slate-700 dark:text-slate-300 mb-1">Isentropic Gas Dynamics Relations:</div>
+          <div>T₀/T = 1 + ((γ-1)/2)·M² | P₀/P = (T₀/T)^(γ/(γ-1)) | A/A* = (1/M)·[(2/(γ+1))·(1 + ((γ-1)/2)·M²)]^((γ+1)/(2(γ-1)))</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: CLIENT PDF / ENGINEERING SPECIFICATION SHEET                 -->
+  <!-- ===================================================================== -->
+  <div id="spec-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden my-8">
+      <!-- Modal Top Controls -->
+      <div class="no-print px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-925">
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-sm sm:text-base">Engineering Verification Spec Sheet</span>
+          <span id="spec-plan-tag" class="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400">PRO EXPORT</span>
+        </div>
+        <button onclick="closeSpecModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Editable Metadata Fields (Hidden on Print, reflected in sheet below) -->
+      <div class="no-print px-6 py-4 bg-slate-100/70 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">Project Name</label>
+          <input id="meta-project" type="text" value="Ares-IV Thrust Frame Assembly" oninput="syncSpecMetadata()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-90 px-3 py-1.5 text-xs font-medium">
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">Lead Engineer</label>
+          <input id="meta-engineer" type="text" value="A. Vance, M.S. MechE" oninput="syncSpecMetadata()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-90 px-3 py-1.5 text-xs font-medium">
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">Part / Drawing Number</label>
+          <input id="meta-part" type="text" value="DWG-7042-REV-B" oninput="syncSpecMetadata()" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-90 px-3 py-1.5 text-xs font-mono">
+        </div>
+      </div>
+
+      <!-- Printable Spec Sheet Document -->
+      <div id="print-spec-sheet" class="p-6 sm:p-8 bg-white text-slate-900 space-y-6">
+        <!-- Document Title Block -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-slate-900 pb-4 gap-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-slate-500">Engineering Calculation Report</div>
+            <h3 id="doc-project" class="text-xl font-bold text-slate-900 mt-0.5">Ares-IV Thrust Frame Assembly</h3>
+          </div>
+          <div class="text-left sm:text-right font-mono text-xs space-y-0.5">
+            <div><strong>PART NO:</strong> <span id="doc-part">DWG-7042-REV-B</span></div>
+            <div><strong>ENGINEER:</strong> <span id="doc-engineer">A. Vance, M.S. MechE</span></div>
+            <div><strong>DATE/UTC:</strong> <span id="doc-timestamp"></span></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Summary Content Injected Here -->
+        <div id="doc-summary-body" class="space-y-4 text-sm"></div>
+
+        <!-- Sign-off Footer -->
+        <div class="pt-4 border-t border-slate-300 flex items-center justify-between text-xs text-slate-500 font-mono">
+          <span>Verified via AeroCalc Pro Analytical Engine</span>
+          <span>STATUS: RELEASED FOR REVIEW</span>
+        </div>
+      </div>
+
+      <!-- Bottom Action Buttons -->
+      <div class="no-print px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-925 flex items-center justify-end gap-3">
+        <button onclick="closeSpecModal()" class="px-4 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-800">Close</button>
+        <button onclick="window.print()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>Print / Save as PDF</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: SAAS MONETIZATION & PAYWALL DEMO MODAL                       -->
+  <!-- ===================================================================== -->
+  <div id="pricing-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <span class="font-bold text-base">AeroCalc SaaS Monetization Architecture</span>
+        <button onclick="closePricingModal()" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6">
+        <p id="paywall-notice" class="hidden mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-medium">
+          Client PDF / Spec Sheet generation is a <strong>Pro Plan</strong> feature. Switch to Pro below to test the full export workflow!
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Free Tier Card -->
+          <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-5 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-mono uppercase text-slate-500">Hobbyist / Student</div>
+              <div class="text-2xl font-bold mt-1">$0 <span class="text-xs font-normal text-slate-500">/ month</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
+                <li>✓ Interactive Bolted Joint, Beam & Nozzle solvers</li>
+                <li>✓ Live SVG deflection curves</li>
+                <li class="text-slate-400">✕ Client PDF / Spec Sheet generator</li>
+                <li class="text-slate-400">✕ Custom title-block branding</li>
+              </ul>
+            </div>
+            <button onclick="setPlanTier('free'); closePricingModal();" class="mt-6 w-full py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              Simulate Free Tier
+            </button>
+          </div>
+
+          <!-- Pro Tier Card -->
+          <div class="rounded-2xl border-2 border-sky-500 bg-sky-500/5 p-5 flex flex-col justify-between relative">
+            <span class="absolute -top-3 right-4 px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-mono font-bold uppercase">Target B2B Tier</span>
+            <div>
+              <div class="text-xs font-mono uppercase text-sky-600 dark:text-sky-400">AeroCalc Pro</div>
+              <div class="text-2xl font-bold mt-1">$29 <span class="text-xs font-normal text-slate-500">/ user / month</span></div>
+              <ul class="mt-4 space-y-2 text-xs text-slate-700 dark:text-slate-200">
+                <li>✓ Everything in Free Tier</li>
+                <li>✓ <strong>One-Click Client PDF / Spec Sheets</strong></li>
+                <li>✓ Aerospace alloy & fastener database</li>
+                <li>✓ Commercial corporate-card license</li>
+              </ul>
+            </div>
+            <button onclick="setPlanTier('pro'); closePricingModal();" class="mt-6 w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md transition">
+              Activate Pro Plan ($29/mo)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // Global State
+    let currentTab = 'bolt';
+    let currentPlan = 'pro'; // 'free' or 'pro'
+    let latestResults = {
+      bolt: {},
+      beam: {},
+      nozzle: {}
+    };
+
+    // Theme Toggle
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+      calculateBeam(); // Re-render SVG colors for light/dark theme
+    }
+
+    // SaaS Plan Tier Toggle (Demonstrates Gated Monetization)
+    function setPlanTier(tier) {
+      currentPlan = tier;
+      const btnFree = document.getElementById('btn-tier-free');
+      const btnPro = document.getElementById('btn-tier-pro');
+      const pill = document.getElementById('header-pro-pill');
+      const banner = document.getElementById('tier-banner');
+      const bannerText = document.getElementById('tier-banner-text');
+
+      if (tier === 'pro') {
+        btnPro.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-sky-600 text-white shadow-sm';
+        btnFree.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        pill.textContent = 'PRO';
+        pill.className = 'px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30';
+        banner.className = 'mb-6 rounded-2xl border border-sky-500/25 bg-sky-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        bannerText.innerHTML = '<strong>Pro Workspace Active:</strong> Unlimited calculation runs, full material library, and white-label PDF Spec Sheet export unlocked.';
+      } else {
+        btnFree.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-700 text-white shadow-sm';
+        btnPro.className = 'px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        pill.textContent = 'FREE';
+        pill.className = 'px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wider rounded-md bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30';
+        banner.className = 'mb-6 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        bannerText.innerHTML = '<strong>Free Tier Active:</strong> Core solvers unlocked. Upgrade to <strong>Pro ($29/mo)</strong> to export client-ready PDF Spec Sheets.';
+      }
+    }
+
+    // Tab Navigation
+    function switchTab(tab) {
+      currentTab = tab;
+      ['bolt', 'beam', 'nozzle'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          panel.classList.remove('hidden');
+          panel.classList.add('grid');
+          btn.className = 'tab-btn active flex items-center gap-3 p-4 rounded-2xl border text-left transition-all bg-white dark:bg-slate-900 border-sky-500 ring-2 ring-sky-500/20 shadow-sm';
+        } else {
+          panel.classList.add('hidden');
+          panel.classList.remove('grid');
+          btn.className = 'tab-btn flex items-center gap-3 p-4 rounded-2xl border text-left transition-all bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700';
+        }
+      });
+    }
+
+    // =========================================================================
+    // MODULE 1 SOLVER: BOLTED JOINT PRELOAD & SHEAR SAFETY FACTOR
+    // =========================================================================
+    function calculateBolt() {
+      const sy = parseFloat(document.getElementById('bolt-grade').value) || 940; // MPa
+      const d = Math.max(1, parseFloat(document.getElementById('bolt-dia').value) || 10); // mm
+      const p = Math.max(0.1, parseFloat(document.getElementById('bolt-pitch').value) || 1.5); // mm
+      const kFactor = parseFloat(document.getElementById('bolt-friction').value) || 0.16;
+      const preloadPct = Math.min(95, Math.max(10, parseFloat(document.getElementById('bolt-preload-pct').value) || 75)) / 100;
+      const fAxial = Math.max(0, parseFloat(document.getElementById('bolt-axial').value) || 0); // kN
+      const fShear = Math.max(0, parseFloat(document.getElementById('bolt-shear').value) || 0); // kN
+
+      // Tensile stress area At (mm^2) per ISO 898-1
+      const dEff = Math.max(0.5, d - 0.9382 * p);
+      const At = (Math.PI / 4) * Math.pow(dEff, 2);
+
+      // Preload force Fi (N -> kN)
+      const Fi_N = preloadPct * sy * At;
+      const Fi_kN = Fi_N / 1000;
+
+      // Recommended tightening torque T = K * Fi * d (N*m)
+      const torque_Nm = kFactor * Fi_N * (d / 1000);
+      const torque_ftlbf = torque_Nm * 0.737562;
+
+      // Axial separation safety factor
+      const sfAxial = fAxial > 0 ? (Fi_kN / fAxial) : 99.9;
+
+      // Shear stress & shear safety factor (Von Mises shear yield = 0.577 * Sy)
+      const tau_MPa = (fShear * 1000) / At;
+      const tauAllow_MPa = 0.577 * sy;
+      const sfShear = tau_MPa > 0 ? (tauAllow_MPa / tau_MPa) : 99.9;
+
+      // Overall governing safety factor
+      const minSF = Math.min(sfAxial, sfShear);
+      const pass = minSF >= 1.50;
+
+      // Update UI Readouts
+      document.getElementById('out-bolt-torque').textContent = torque_Nm.toFixed(1);
+      document.getElementById('out-bolt-torque-imp').textContent = `${torque_ftlbf.toFixed(1)} ft·lbf`;
+      document.getElementById('out-bolt-preload').textContent = Fi_kN.toFixed(2);
+      document.getElementById('out-bolt-preload-imp').textContent = `${Math.round(Fi_N * 0.224809).toLocaleString()} lbf | At = ${At.toFixed(1)} mm²`;
+      document.getElementById('out-bolt-sf-axial').textContent = sfAxial > 50 ? '> 50' : sfAxial.toFixed(2);
+      document.getElementById('out-bolt-sf-shear').textContent = sfShear > 50 ? '> 50' : sfShear.toFixed(2);
+      document.getElementById('out-bolt-vm-stress').textContent = `Shear Stress: ${tau_MPa.toFixed(1)} MPa (Allow: ${tauAllow_MPa.toFixed(0)} MPa)`;
+
+      // Update Pass/Fail Banner
+      const card = document.getElementById('bolt-status-card');
+      const title = document.getElementById('bolt-status-title');
+      const desc = document.getElementById('bolt-status-desc');
+      const badge = document.getElementById('bolt-status-badge');
+
+      if (pass) {
+        card.className = 'rounded-2xl border p-5 flex items-center justify-between transition-colors bg-emerald-500/10 border-emerald-500/30';
+        title.className = 'text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5';
+        title.textContent = 'PASS — Margin Positive';
+        desc.textContent = 'Clamp load exceeds joint separation threshold; shear & yield margins meet aerospace standard (≥ 1.50).';
+        badge.className = 'px-4 py-2 rounded-xl font-mono font-bold text-sm bg-emerald-500 text-white shadow-md';
+        badge.textContent = `SF ${minSF > 50 ? '> 50' : minSF.toFixed(2)}`;
+      } else {
+        card.className = 'rounded-2xl border p-5 flex items-center justify-between transition-colors bg-rose-500/10 border-rose-500/30';
+        title.className = 'text-xl sm:text-2xl font-bold text-rose-600 dark:text-rose-400 mt-0.5';
+        title.textContent = 'FAIL — Margin Below 1.50';
+        desc.textContent = 'Increase bolt diameter, select higher strength grade, or add fasteners to prevent separation/shear.';
+        badge.className = 'px-4 py-2 rounded-xl font-mono font-bold text-sm bg-rose-500 text-white shadow-md';
+        badge.textContent = `SF ${minSF.toFixed(2)}`;
+      }
+
+      latestResults.bolt = {
+        grade: document.getElementById('bolt-grade').selectedOptions[0].text,
+        diameter: `${d} mm (Pitch ${p} mm)`,
+        friction: kFactor,
+        loads: `Axial = ${fAxial} kN, Shear = ${fShear} kN`,
+        torque: `${torque_Nm.toFixed(1)} N·m (${torque_ftlbf.toFixed(1)} ft·lbf)`,
+        preload: `${Fi_kN.toFixed(2)} kN`,
+        sfAxial: sfAxial > 50 ? '> 50' : sfAxial.toFixed(2),
+        sfShear: sfShear > 50 ? '> 50' : sfShear.toFixed(2),
+        status: pass ? 'PASS (SF >= 1.50)' : 'FAIL (SF < 1.50)'
+      };
+    }
+
+    // =========================================================================
+    // MODULE 2 SOLVER: BEAM BENDING & DEFLECTION + SVG DIAGRAM
+    // =========================================================================
+    function calculateBeam() {
+      const type = document.getElementById('beam-type').value;
+      const matParts = document.getElementById('beam-material').value.split('|');
+      const E_GPa = parseFloat(matParts[0]);
+      const Sy_MPa = parseFloat(matParts[1]);
+
+      const L_mm = Math.max(10, parseFloat(document.getElementById('beam-length').value) || 650);
+      const P_N = Math.max(0, parseFloat(document.getElementById('beam-load').value) || 1800);
+      const I_cm4 = Math.max(0.01, parseFloat(document.getElementById('beam-inertia').value) || 18.5);
+      const c_mm = Math.max(0.5, parseFloat(document.getElementById('beam-c').value) || 25);
+
+      // Convert to consistent N and mm units:
+      // E (GPa) = 1000 N/mm^2 | I (cm^4) = 10,000 mm^4
+      const E_Nmm2 = E_GPa * 1000;
+      const I_mm4 = I_cm4 * 10000;
+
+      let M_max_Nmm = 0;
+      let delta_mm = 0;
+
+      if (type === 'cantilever') {
+        M_max_Nmm = P_N * L_mm;
+        delta_mm = (P_N * Math.pow(L_mm, 3)) / (3 * E_Nmm2 * I_mm4);
+        document.getElementById('beam-diagram-tag').textContent = 'Cantilever Tip Load';
+      } else {
+        M_max_Nmm = (P_N * L_mm) / 4;
+        delta_mm = (P_N * Math.pow(L_mm, 3)) / (48 * E_Nmm2 * I_mm4);
+        document.getElementById('beam-diagram-tag').textContent = 'Simply Supported Center Load';
+      }
+
+      const sigma_MPa = (M_max_Nmm * c_mm) / I_mm4;
+      const sf = sigma_MPa > 0 ? (Sy_MPa / sigma_MPa) : 99.9;
+      const pass = sf >= 1.50;
+
+      // Update UI Readouts
+      document.getElementById('out-beam-stress').textContent = sigma_MPa.toFixed(1);
+      document.getElementById('out-beam-moment').textContent = `M_max = ${(M_max_Nmm / 1000).toFixed(1)} N·m`;
+      document.getElementById('out-beam-deflection').textContent = delta_mm.toFixed(2);
+      const spanRatio = delta_mm > 0 ? Math.round(L_mm / delta_mm) : '∞';
+      document.getElementById('out-beam-defl-imp').textContent = `${(delta_mm / 25.4).toFixed(3)} in (L/${spanRatio})`;
+
+      const sfEl = document.getElementById('out-beam-sf');
+      const statusEl = document.getElementById('out-beam-status');
+      sfEl.textContent = sf > 50 ? '> 50' : sf.toFixed(2);
+      if (pass) {
+        sfEl.className = 'text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400';
+        statusEl.className = 'text-xs font-mono text-emerald-600 dark:text-emerald-400 mt-1';
+        statusEl.textContent = `PASS (Sy = ${Sy_MPa} MPa)`;
+      } else {
+        sfEl.className = 'text-2xl font-bold font-mono text-rose-600 dark:text-rose-400';
+        statusEl.className = 'text-xs font-mono text-rose-600 dark:text-rose-400 mt-1';
+        statusEl.textContent = `FAIL — Yield Risk (Sy = ${Sy_MPa} MPa)`;
+      }
+
+      renderBeamSVG(type, delta_mm, L_mm, P_N);
+
+      latestResults.beam = {
+        supportType: type === 'cantilever' ? 'Cantilever (Fixed-Free)' : 'Simply Supported (Pinned-Pinned)',
+        material: document.getElementById('beam-material').selectedOptions[0].text,
+        geometry: `L = ${L_mm} mm, I = ${I_cm4} cm⁴, c = ${c_mm} mm`,
+        load: `${P_N} N`,
+        maxStress: `${sigma_MPa.toFixed(1)} MPa`,
+        maxDeflection: `${delta_mm.toFixed(2)} mm (${(delta_mm / 25.4).toFixed(3)} in)`,
+        safetyFactor: sf > 50 ? '> 50' : sf.toFixed(2),
+        status: pass ? 'PASS (SF >= 1.50)' : 'FAIL (SF < 1.50)'
+      };
+    }
+
+    // Dynamic SVG Generator for Beam Deflection Curve
+    function renderBeamSVG(type, delta_mm, L_mm, P_N) {
+      const svg = document.getElementById('beam-svg');
+      const isDark = document.documentElement.classList.contains('dark');
+      const neutralColor = isDark ? '#475569' : '#94a3b8';
+      const curveColor = isDark ? '#38bdf8' : '#0284c7';
+      const loadColor = '#f43f5e';
+      const textColor = isDark ? '#cbd5e1' : '#334155';
+
+      // Visual deflection clamped between 8px and 52px so diagram always looks clean
+      const visualDefl = Math.min(52, Math.max(8, (delta_mm / L_mm) * 900));
+      const x0 = 90;
+      const x1 = 510;
+      const y0 = 75;
+
+      let markup = '';
+
+      if (type === 'cantilever') {
+        // Fixed wall hatching on left
+        markup += `<rect x="74" y="35" width="16" height="80" fill="${neutralColor}" opacity="0.35" rx="2"/>`;
+        markup += `<line x1="90" y1="32" x2="90" y2="118" stroke="${neutralColor}" stroke-width="3"/>`;
+        // Undeformed dashed reference line
+        markup += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${neutralColor}" stroke-width="2" stroke-dasharray="6,4"/>`;
+        // Cubic cantilever deflection curve: y(x) = y0 + d * (3*(x/L)^2 - (x/L)^3)/2
+        let pathD = `M ${x0} ${y0}`;
+        for (let i = 1; i <= 40; i++) {
+          const t = i / 40;
+          const px = x0 + t * (x1 - x0);
+          const py = y0 + visualDefl * (1.5 * t * t - 0.5 * t * t * t);
+          pathD += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+        }
+        markup += `<path d="${pathD}" fill="none" stroke="${curveColor}" stroke-width="4" stroke-linecap="round"/>`;
+        // Point load arrow at tip
+        const tipY = y0 + visualDefl;
+        markup += `<line x1="${x1}" y1="${tipY - 38}" x2="${x1}" y2="${tipY - 6}" stroke="${loadColor}" stroke-width="2.5"/>`;
+        markup += `<polygon points="${x1},${tipY - 2} ${x1 - 5},${tipY - 12} ${x1 + 5},${tipY - 12}" fill="${loadColor}"/>`;
+        markup += `<text x="${x1}" y="${tipY - 44}" text-anchor="middle" fill="${loadColor}" font-family="JetBrains Mono" font-size="11" font-weight="bold">P = ${P_N} N</text>`;
+        markup += `<text x="${x1}" y="${tipY + 20}" text-anchor="middle" fill="${curveColor}" font-family="JetBrains Mono" font-size="11">δ_max = ${delta_mm.toFixed(2)} mm</text>`;
+      } else {
+        // Simply supported triangles at both ends
+        markup += `<polygon points="${x0},${y0 + 3} ${x0 - 10},${y0 + 20} ${x0 + 10},${y0 + 20}" fill="${neutralColor}"/>`;
+        markup += `<polygon points="${x1},${y0 + 3} ${x1 - 10},${y0 + 20} ${x1 + 10},${y0 + 20}" fill="${neutralColor}"/>`;
+        // Undeformed reference
+        markup += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y0}" stroke="${neutralColor}" stroke-width="2" stroke-dasharray="6,4"/>`;
+        // Symmetric deflection curve: sin(pi * t) approximation
+        let pathD = `M ${x0} ${y0}`;
+        for (let i = 1; i <= 40; i++) {
+          const t = i / 40;
+          const px = x0 + t * (x1 - x0);
+          const py = y0 + visualDefl * Math.sin(Math.PI * t);
+          pathD += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+        }
+        markup += `<path d="${pathD}" fill="none" stroke="${curveColor}" stroke-width="4" stroke-linecap="round"/>`;
+        // Center point load arrow
+        const midX = (x0 + x1) / 2;
+        const midY = y0 + visualDefl;
+        markup += `<line x1="${midX}" y1="${midY - 38}" x2="${midX}" y2="${midY - 6}" stroke="${loadColor}" stroke-width="2.5"/>`;
+        markup += `<polygon points="${midX},${midY - 2} ${midX - 5},${midY - 12} ${midX + 5},${midY - 12}" fill="${loadColor}"/>`;
+        markup += `<text x="${midX}" y="${midY - 44}" text-anchor="middle" fill="${loadColor}" font-family="JetBrains Mono" font-size="11" font-weight="bold">P = ${P_N} N</text>`;
+        markup += `<text x="${midX}" y="${midY + 22}" text-anchor="middle" fill="${curveColor}" font-family="JetBrains Mono" font-size="11">δ_max = ${delta_mm.toFixed(2)} mm</text>`;
+      }
+
+      // Span dimension footer
+      markup += `<text x="300" y="176" text-anchor="middle" fill="${textColor}" font-family="JetBrains Mono" font-size="11">Span L = ${L_mm} mm</text>`;
+      svg.innerHTML = markup;
+    }
+
+    // =========================================================================
+    // MODULE 3 SOLVER: ISENTROPIC NOZZLE & COMPRESSIBLE FLOW
+    // =========================================================================
+    function calculateNozzle() {
+      const M = Math.max(0.01, parseFloat(document.getElementById('nozzle-mach').value) || 2.2);
+      const gamma = parseFloat(document.getElementById('nozzle-gamma').value) || 1.4;
+      const P0 = Math.max(0.1, parseFloat(document.getElementById('nozzle-p0').value) || 1013.25); // kPa
+      const T0 = Math.max(1, parseFloat(document.getElementById('nozzle-t0').value) || 650); // K
+
+      // Flow regime badge
+      const badge = document.getElementById('mach-regime-badge');
+      if (M < 0.8) {
+        badge.textContent = 'Subsonic';
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400';
+      } else if (M <= 1.2) {
+        badge.textContent = 'Transonic';
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400';
+      } else if (M < 5.0) {
+        badge.textContent = 'Supersonic';
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400';
+      } else {
+        badge.textContent = 'Hypersonic';
+        badge.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-600 dark:text-purple-400';
+      }
+
+      // Isentropic relations
+      const term = 1 + ((gamma - 1) / 2) * M * M;
+      const tRatio = 1 / term; // T / T0
+      const pRatio = Math.pow(tRatio, gamma / (gamma - 1)); // P / P0
+      const rhoRatio = Math.pow(tRatio, 1 / (gamma - 1)); // rho / rho0
+
+      // Area ratio A / A*
+      const areaExp = (gamma + 1) / (2 * (gamma - 1));
+      const areaBase = (2 / (gamma + 1)) * term;
+      const areaRatio = (1 / M) * Math.pow(areaBase, areaExp);
+
+      const P = P0 * pRatio;
+      const T = T0 * tRatio;
+      const R_air = 287.05; // J/(kg*K)
+      const speedOfSound = Math.sqrt(gamma * R_air * T);
+      const velocity = M * speedOfSound;
+
+      // Update UI Readouts
+      document.getElementById('out-nozzle-p').textContent = P.toFixed(2);
+      document.getElementById('out-nozzle-p-ratio').textContent = `P / P₀ = ${pRatio.toFixed(5)} (${(P * 0.145038).toFixed(2)} psia)`;
+      document.getElementById('out-nozzle-t').textContent = T.toFixed(1);
+      document.getElementById('out-nozzle-t-ratio').textContent = `T / T₀ = ${tRatio.toFixed(5)} (${(T - 273.15).toFixed(1)} °C)`;
+      document.getElementById('out-nozzle-rho').textContent = rhoRatio.toFixed(5);
+      document.getElementById('out-nozzle-vel').textContent = `Local Flow Velocity: ${velocity.toFixed(1)} m/s`;
+      document.getElementById('out-nozzle-area').textContent = areaRatio.toFixed(4);
+
+      latestResults.nozzle = {
+        mach: `${M.toFixed(2)} (${badge.textContent})`,
+        gamma: gamma.toFixed(2),
+        stagnation: `P₀ = ${P0} kPa, T₀ = ${T0} K`,
+        staticPressure: `${P.toFixed(2)} kPa (P/P₀ = ${pRatio.toFixed(5)})`,
+        staticTemp: `${T.toFixed(1)} K (T/T₀ = ${tRatio.toFixed(5)})`,
+        densityRatio: rhoRatio.toFixed(5),
+        areaRatio: `${areaRatio.toFixed(4)} (A/A*)`
+      };
+    }
+
+    // =========================================================================
+    // SPEC SHEET PDF MODAL & SAAS PAYWALL WORKFLOW
+    // =========================================================================
+    function openSpecModal() {
+      // Gate export behind Pro Plan to demonstrate micro-SaaS conversion flow
+      if (currentPlan === 'free') {
+        document.getElementById('paywall-notice').classList.remove('hidden');
+        openPricingModal();
+        return;
+      }
+
+      syncSpecMetadata();
+      document.getElementById('doc-timestamp').textContent = new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+
+      const body = document.getElementById('doc-summary-body');
+      if (currentTab === 'bolt') {
+        const b = latestResults.bolt;
+        body.innerHTML = `
+          <div class="font-bold text-base border-b border-slate-300 pb-1">1. Bolted Joint Preload & Shear Safety Analysis</div>
+          <table class="w-full text-left border-collapse font-mono text-xs">
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Fastener Specification</td><td class="py-2 font-semibold">${b.grade}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Geometry & Friction</td><td class="py-2">${b.diameter} | K = ${b.friction}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Applied Service Loads</td><td class="py-2">${b.loads}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Installation Torque</td><td class="py-2 font-bold">${b.torque}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Target Clamp Preload</td><td class="py-2">${b.preload}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Axial / Shear Safety Factors</td><td class="py-2">SF_axial = ${b.sfAxial} | SF_shear = ${b.sfShear}</td></tr>
+            <tr><td class="py-2 text-slate-600">Verification Disposition</td><td class="py-2 font-bold">${b.status}</td></tr>
+          </table>
+        `;
+      } else if (currentTab === 'beam') {
+        const bm = latestResults.beam;
+        body.innerHTML = `
+          <div class="font-bold text-base border-b border-slate-300 pb-1">2. Structural Beam Bending & Deflection Verification</div>
+          <table class="w-full text-left border-collapse font-mono text-xs">
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Boundary Condition</td><td class="py-2 font-semibold">${bm.supportType}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Material & Properties</td><td class="py-2">${bm.material}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Section Geometry</td><td class="py-2">${bm.geometry}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Applied Point Load</td><td class="py-2">${bm.load}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Maximum Bending Stress</td><td class="py-2 font-bold">${bm.maxStress}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Maximum Elastic Deflection</td><td class="py-2">${bm.maxDeflection}</td></tr>
+            <tr><td class="py-2 text-slate-600">Yield Safety Factor</td><td class="py-2 font-bold">${bm.safetyFactor}× — ${bm.status}</td></tr>
+          </table>
+        `;
+      } else {
+        const nz = latestResults.nozzle;
+        body.innerHTML = `
+          <div class="font-bold text-base border-b border-slate-300 pb-1">3. 1D Isentropic Compressible Nozzle Flow Summary</div>
+          <table class="w-full text-left border-collapse font-mono text-xs">
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Design Mach Number</td><td class="py-2 font-semibold">M = ${nz.mach}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Specific Heat Ratio (γ)</td><td class="py-2">${nz.gamma}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Stagnation Conditions</td><td class="py-2">${nz.stagnation}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Local Static Pressure</td><td class="py-2 font-bold">${nz.staticPressure}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Local Static Temperature</td><td class="py-2">${nz.staticTemp}</td></tr>
+            <tr class="border-b border-slate-200"><td class="py-2 text-slate-600">Density Ratio (ρ / ρ₀)</td><td class="py-2">${nz.densityRatio}</td></tr>
+            <tr><td class="py-2 text-slate-600">Area Expansion Ratio</td><td class="py-2 font-bold">${nz.areaRatio}</td></tr>
+          </table>
+        `;
+      }
+
+      const modal = document.getElementById('spec-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSpecModal() {
+      const modal = document.getElementById('spec-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function syncSpecMetadata() {
+      document.getElementById('doc-project').textContent = document.getElementById('meta-project').value || 'Untitled Project';
+      document.getElementById('doc-engineer').textContent = document.getElementById('meta-engineer').value || 'Engineering Staff';
+      document.getElementById('doc-part').textContent = document.getElementById('meta-part').value || 'N/A';
+    }
+
+    function openPricingModal() {
+      const modal = document.getElementById('pricing-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePricingModal() {
+      document.getElementById('paywall-notice').classList.add('hidden');
+      const modal = document.getElementById('pricing-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Initialize all three engineering solvers on load
+    window.onload = function () {
+      calculateBolt();
+      calculateBeam();
+      calculateNozzle();
+    };
+  </script>
+</body>
+</html>
